@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from "react";
+import { usePostHog } from "@posthog/react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { usePrototype } from "./store";
@@ -17,6 +18,7 @@ export function downloadText(name: string, text: string, type = "application/jso
 }
 export function SettingsPage() {
   const { state, reset, importState, original } = usePrototype();
+  const posthog = usePostHog();
   const [pending, setPending] = useState<"reset" | "import" | null>(null);
   const [raw, setRaw] = useState("");
   const [error, setError] = useState("");
@@ -40,6 +42,8 @@ export function SettingsPage() {
   function confirm() {
     if (pending === "reset") {
       reset();
+      // The scenario reset signs the active person out.
+      posthog?.reset();
       setMessage("Przywrócono scenariusz początkowy.");
     } else if (importState(raw)) {
       setMessage("Dane zostały zaimportowane.");
