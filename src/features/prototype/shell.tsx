@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { usePostHog } from "@posthog/react";
 import {
   Menu,
   ArrowUpRight,
@@ -68,6 +69,7 @@ const employerNav = [
 ] as const;
 export function Shell() {
   const { state, issue, error, clearError } = usePrototype();
+  const posthog = usePostHog();
   const person = currentPerson(state);
   const { pathname } = useLocation();
   const workspace = pathname.startsWith("/app") && person;
@@ -257,6 +259,7 @@ export function Shell() {
                         "hidden md:inline-flex",
                       )}
                       to="/auth/sign-in"
+                      onClick={() => posthog?.reset()}
                       aria-label="Zmień osobę"
                       title="Zmień osobę"
                     >
